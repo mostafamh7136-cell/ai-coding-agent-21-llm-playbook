@@ -1,0 +1,488 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="light dark">
+  <title>21-LLM AI Coding Agent Router, Token Calculator & Engineering Playbook</title>
+  <meta name="description" content="Interactive token-burn & savings calculator, .clineignore / .cursorrules generator, and flat-rate 30-day Unlimited 21-LLM OpenAI-compatible API setup for Cursor, Cline, Roo Code, n8n, and Python.">
+  <style>
+    :root {
+      --bg-light: #f8fafc;
+      --bg-dark: #0b1120;
+      --surface-light: #ffffff;
+      --surface-dark: #131c31;
+      --border-light: #cbd5e1;
+      --border-dark: #263554;
+      --text-light: #0f172a;
+      --text-dark: #f1f5f9;
+      --muted-light: #475569;
+      --muted-dark: #94a3b8;
+      --brand-light: #0284c7;
+      --brand-dark: #38bdf8;
+      --brand-fg-light: #ffffff;
+      --brand-fg-dark: #082f49;
+      --ok-light: #059669;
+      --ok-dark: #34d399;
+
+      --bg: var(--bg-light);
+      --surface: var(--surface-light);
+      --border: var(--border-light);
+      --text: var(--text-light);
+      --muted: var(--muted-light);
+      --brand: var(--brand-light);
+      --brand-fg: var(--brand-fg-light);
+      --ok: var(--ok-light);
+      --scrollbar-track: #e2e8f0;
+      --scrollbar-thumb: #64748b;
+
+      color-scheme: light dark;
+      accent-color: var(--brand);
+      scrollbar-color: var(--scrollbar-thumb) var(--scrollbar-track);
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: var(--bg-dark);
+        --surface: var(--surface-dark);
+        --border: var(--border-dark);
+        --text: var(--text-dark);
+        --muted: var(--muted-dark);
+        --brand: var(--brand-dark);
+        --brand-fg: var(--brand-fg-dark);
+        --ok: var(--ok-dark);
+        --scrollbar-track: #0f172a;
+        --scrollbar-thumb: #64748b;
+      }
+    }
+
+    @supports (color: light-dark(white, black)) {
+      :root {
+        --bg: light-dark(var(--bg-light), var(--bg-dark));
+        --surface: light-dark(var(--surface-light), var(--surface-dark));
+        --border: light-dark(var(--border-light), var(--border-dark));
+        --text: light-dark(var(--text-light), var(--text-dark));
+        --muted: light-dark(var(--muted-light), var(--muted-dark));
+        --brand: light-dark(var(--brand-light), var(--brand-dark));
+        --brand-fg: light-dark(var(--brand-fg-light), var(--brand-fg-dark));
+        --ok: light-dark(var(--ok-light), var(--ok-dark));
+        --scrollbar-track: light-dark(#e2e8f0, #0f172a);
+        --scrollbar-thumb: light-dark(#64748b, #64748b);
+      }
+    }
+
+    @supports not (scrollbar-color: auto) {
+      .table-wrapper::-webkit-scrollbar { width: 10px; height: 10px; }
+      .table-wrapper::-webkit-scrollbar-thumb { background: var(--scrollbar-thumb); }
+      .table-wrapper::-webkit-scrollbar-track { background: var(--scrollbar-track); }
+    }
+
+    @supports not (accent-color: #0284c7) {
+      input[type="range"] { -webkit-appearance: none; appearance: none; background: transparent; }
+      input[type="range"]::-webkit-slider-runnable-track {
+        width: 100%; height: 8px; border-radius: 4px;
+        background: linear-gradient(to right, var(--brand) var(--progress, 35%), var(--border) var(--progress, 35%));
+      }
+      input[type="range"]::-webkit-slider-thumb {
+        -webkit-appearance: none; appearance: none; width: 18px; height: 18px;
+        border-radius: 50%; background: var(--brand); margin-top: -5px; cursor: pointer;
+      }
+      input[type="range"]::-moz-range-track { width: 100%; height: 8px; background: var(--border); border-radius: 4px; }
+      input[type="range"]::-moz-range-thumb { width: 18px; height: 18px; border-radius: 50%; background: var(--brand); cursor: pointer; }
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      accent-color: var(--brand);
+    }
+    .wrap { max-width: 1080px; margin: 0 auto; padding: 1.5rem 1.25rem 4rem; }
+    header {
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center;
+      gap: 1rem; padding-bottom: 1.25rem; border-bottom: 1px solid var(--border);
+    }
+    .badge {
+      display: inline-block; padding: 0.25rem 0.7rem; border-radius: 999px;
+      font-size: 0.82rem; font-weight: 600; border: 1px solid var(--brand); color: var(--brand);
+    }
+    h1 { font-size: clamp(1.55rem, 3.2vw, 2.35rem); margin: 0.5rem 0; line-height: 1.25; }
+    h2 { font-size: 1.35rem; margin: 2rem 0 0.75rem; }
+    p.lead { color: var(--muted); font-size: 1.05rem; max-width: 78ch; margin: 0.35rem 0 0; }
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 0.45rem;
+      padding: 0.65rem 1.15rem; border-radius: 0.6rem; font-weight: 600; text-decoration: none;
+      border: 1px solid var(--border); background: var(--surface); color: var(--text); cursor: pointer;
+      font-size: 0.95rem;
+    }
+    .btn.primary { background: var(--brand); color: var(--brand-fg); border-color: var(--brand); }
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr)); gap: 1.25rem; margin-top: 1.5rem; }
+    .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); gap: 1.15rem; margin-top: 1rem; }
+    .card {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 0.85rem; padding: 1.25rem;
+    }
+    .card.featured { border: 2px solid var(--brand); }
+    .stat-row { display: flex; justify-content: space-between; align-items: baseline; margin: 0.6rem 0; }
+    .price-big { font-size: 1.75rem; font-weight: 800; color: var(--ok); }
+    .burn-big { font-size: 1.45rem; font-weight: 700; text-decoration: line-through; color: var(--muted); }
+    label { display: block; font-weight: 600; margin: 0.75rem 0 0.35rem; }
+    input[type="range"], select { width: 100%; }
+    select {
+      padding: 0.55rem 0.7rem; border-radius: 0.5rem; border: 1px solid var(--border);
+      background: var(--bg); color: var(--text); font-size: 0.95rem;
+    }
+    pre {
+      color-scheme: dark;
+      accent-color: var(--brand);
+      background: #090d16; color: #e2e8f0; padding: 1rem; border-radius: 0.65rem;
+      overflow-x: auto; font-size: 0.86rem; border: 1px solid #1e293b; margin: 0.6rem 0;
+    }
+
+    /* Responsive Table per Modern Web Guidance */
+    .table-wrapper {
+      overflow: auto;
+      max-inline-size: 100%;
+      max-block-size: min(540px, 80vh);
+      container-type: inline-size;
+      border: 1px solid var(--border);
+      border-radius: 0.8rem;
+      background: var(--surface);
+    }
+    table {
+      width: 100%;
+      border-collapse: separate;
+      border-spacing: 0;
+      --label-2: "Models (21 LLMs)";
+      --label-3: "Retail API ($/1M In/Out)";
+      --label-4: "Best Agent Role";
+      --label-5: "Unlimited Tier";
+    }
+    th, td {
+      padding: 0.75rem 0.9rem;
+      text-align: start;
+      border-block-end: 1px solid var(--border);
+      vertical-align: top;
+    }
+    thead {
+      position: sticky;
+      inset-block-start: 0;
+      z-index: 2;
+      background: var(--surface);
+    }
+    thead th { font-weight: 700; border-block-end: 2px solid var(--border); }
+    tbody th {
+      position: sticky;
+      inset-inline-start: 0;
+      z-index: 1;
+      background: var(--surface);
+      font-weight: 700;
+      white-space: nowrap;
+    }
+    @container (width < 640px) {
+      table, thead, tbody, tr, th, td { display: block; }
+      thead { display: none; }
+      tr { margin-block-end: 1rem; border: 1px solid var(--border); border-radius: 0.6rem; }
+      tbody th { position: sticky; inset-block-start: 0; z-index: 2; background: var(--bg); }
+      td:nth-child(2)::before { content: var(--label-2) ": "; font-weight: 700; }
+      td:nth-child(3)::before { content: var(--label-3) ": "; font-weight: 700; }
+      td:nth-child(4)::before { content: var(--label-4) ": "; font-weight: 700; }
+      td:nth-child(5)::before { content: var(--label-5) ": "; font-weight: 700; }
+    }
+    .cta-bar { display: flex; flex-wrap: wrap; gap: 0.75rem; margin-top: 1rem; }
+    caption { padding: 0.75rem 0.9rem; font-weight: 700; text-align: start; color: var(--muted); }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div>
+        <span class="badge" id="badge-txt">Open-Source AI Engineering Playbook + 21-LLM Router</span>
+        <h1 id="hero-title">Stop Burning $150+/mo on Coding Agent & Python LLM Tokens</h1>
+        <p class="lead" id="hero-sub">Practical architecture fixes (KV-Prefix Prompt Caching, Plan-vs-Act Routing, .clineignore, Two-Stage Hybrid RAG) + one OpenAI-compatible 30-Day Unlimited Private API Key for all 21 frontier LLMs across 7 labs.</p>
+      </div>
+      <div>
+        <button class="btn" id="lang-btn" type="button" onclick="toggleLang()">العربية / EGP</button>
+      </div>
+    </header>
+
+    <section class="grid-2" aria-label="Interactive Token Savings Calculator and Config Generator">
+      <div class="card">
+        <h2 style="margin-top:0" id="calc-title">1. Interactive Agent Token-Burn Calculator</h2>
+        <label for="stack-sel" id="lbl-stack">Primary IDE / Agent Stack:</label>
+        <select id="stack-sel" onchange="recalc()">
+          <option value="cursor">Cursor / Cline / Roo Code / openCode (Multi-File Coding)</option>
+          <option value="n8n">n8n / Make / LangChain Agent Workflows</option>
+          <option value="python">Python AsyncOpenAI Batch & Hybrid RAG Pipelines</option>
+        </select>
+
+        <label for="tok-range"><span id="lbl-tok">Monthly Token Volume (Input + Cached + Output):</span> <strong id="tok-val">60M tokens/mo</strong></label>
+        <input type="range" id="tok-range" min="10" max="250" step="10" value="60" oninput="recalc()">
+
+        <label for="mix-sel" id="lbl-mix">Model Workload Mix:</label>
+        <select id="mix-sel" onchange="recalc()">
+          <option value="pro">Pro Builder Mix (Qwen3 Coder Plus + DeepSeek V4 Pro + Reasoner)</option>
+          <option value="max">Heavy Reasoning Mix (Kimi K3.1 Pro + GLM-5.3 + Doubao Pro + V4 Pro)</option>
+          <option value="flash">High-Speed Flash Mix (DeepSeek V4.1 Flash + Qwen Plus + MiniMax M3)</option>
+        </select>
+
+        <div class="stat-row" style="margin-top:1.1rem">
+          <span id="lbl-retail">Estimated Per-Token Retail Bill:</span>
+          <span class="burn-big" id="retail-out">$138 / mo</span>
+        </div>
+        <div class="stat-row">
+          <span id="lbl-flat">30-Day Unlimited Flat-Rate Key:</span>
+          <span class="price-big" id="flat-out">$29 / mo</span>
+        </div>
+        <p id="save-note" style="color:var(--ok);font-weight:700;margin:0.4rem 0 0">You save ~$109/mo (79%) with zero rate-limit anxiety.</p>
+
+        <div class="cta-bar">
+          <a class="btn primary" id="tg-cta" href="https://t.me/mostafamahmoud_sh_bot" target="_blank" rel="noopener">Instant Setup on Telegram (@mostafamahmoud_sh_bot)</a>
+          <a class="btn" href="https://www.linkedin.com/in/mostafa-mahmoud-b077a0283" target="_blank" rel="noopener">LinkedIn DM</a>
+          <a class="btn" href="https://www.quora.com/profile/Mostafa-Mh-5" target="_blank" rel="noopener">Quora Open DM</a>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2 style="margin-top:0" id="gen-title">2. Free 1-Click Engineering Configs (Saves 100K+ Tokens)</h2>
+        <div class="cta-bar" style="margin-top:0">
+          <button class="btn" type="button" onclick="showSnippet('ignore')">.clineignore / .cursorignore</button>
+          <button class="btn" type="button" onclick="showSnippet('rules')">.cursorrules (Minimal Diffs)</button>
+          <button class="btn" type="button" onclick="showSnippet('python')">AsyncOpenAI Semaphore</button>
+        </div>
+        <pre id="code-box"># Save as .clineignore & .cursorignore in repo root (cuts 100K+ wasted tokens)
+node_modules/
+.next/
+dist/
+build/
+coverage/
+.venv/
+__pycache__/
+*.lock
+package-lock.json
+pnpm-lock.yaml
+*.min.js
+*.map
+*.log</pre>
+        <button class="btn" type="button" onclick="copyCode()" id="copy-btn">Copy Config</button>
+      </div>
+    </section>
+
+    <section aria-labelledby="tips-heading">
+      <h2 id="tips-heading">3. Four High-Leverage LLM Engineering Fixes</h2>
+      <div class="grid-2">
+        <div class="card">
+          <strong>A. KV-Prefix Prompt Cache Protection (-50% to -90% TTFT)</strong>
+          <p style="margin:0.4rem 0 0;color:var(--muted)">Never put dynamic timestamps or user IDs at the top of your system prompt, and never shuffle JSON tool array order. Keep prefixes 100% static and push volatile variables to the final user message.</p>
+        </div>
+        <div class="card">
+          <strong>B. Plan Mode vs. Act Mode Routing</strong>
+          <p style="margin:0.4rem 0 0;color:var(--muted)">Plan read-only with Kimi K3.1 Pro / GLM-5.3 / DeepSeek Reasoner; apply diffs with Qwen3 Coder Plus / DeepSeek V4 Pro; route lints & JSON retries to DeepSeek V4.1 Flash / Qwen Plus.</p>
+        </div>
+        <div class="card">
+          <strong>C. MCP Server Pruning & n8n Partial Diffs</strong>
+          <p style="margin:0.4rem 0 0;color:var(--muted)">10+ active MCP servers silently eat ~40% of context via tool schemas. Keep only 2-3 active MCPs per task, and use partial node diffs (~500 tokens) instead of full n8n workflow JSON dumps.</p>
+        </div>
+        <div class="card">
+          <strong>D. Two-Stage Hybrid RAG (Dense + BM25 RRF + Reranker)</strong>
+          <p style="margin:0.4rem 0 0;color:var(--muted)">Replace 500-token fixed splitters with Markdown/AST contextual chunks, fuse Vector + BM25 via RRF for exact error codes, and rerank top-30 down to top-5 with a Cross-Encoder.</p>
+        </div>
+      </div>
+    </section>
+
+    <section aria-labelledby="catalog-caption" style="margin-top:2rem">
+      <div tabindex="0" role="region" aria-labelledby="catalog-caption" class="table-wrapper">
+        <table>
+          <caption id="catalog-caption">Complete 21-Frontier-LLM / 7-Lab Catalog (Strictly Text, Coding, Reasoning & AI Agents — One OpenAI-Compatible Key)</caption>
+          <thead>
+            <tr>
+              <th>Lab (7)</th>
+              <th>Included Language Models (21 LLMs)</th>
+              <th>Official Retail ($/1M In / Out)</th>
+              <th>Optimal Engineering Role</th>
+              <th>Included In</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <th>DeepSeek (6)</th>
+              <td>V4 Pro, V4.1 Flash, V4.1 Flash-1017, Reasoner, Coder, Chat</td>
+              <td>$0.15–$1.32 / $0.28–$3.96</td>
+              <td>Multi-file refactoring, CoT debugging, fast loops</td>
+              <td>Flash ($15) &amp; Pro ($29)</td>
+            </tr>
+            <tr>
+              <th>Alibaba Qwen (5)</th>
+              <td>Qwen4 35B A3B, Qwen3.5, Qwen3 Coder Plus, Qwen Plus, Qwen Turbo</td>
+              <td>$0.05–$0.30 / $0.28–$1.50</td>
+              <td>Precision IDE diffs (Qwen3 Coder Plus) &amp; tool calls</td>
+              <td>Flash ($15) &amp; Pro ($29)</td>
+            </tr>
+            <tr>
+              <th>Zhipu GLM (5)</th>
+              <td>GLM-5.3, GLM-5.3 Flash, GLM-4, GLM-4 Flash, GLM 3.5 Flash</td>
+              <td>$0.04–$1.13 / $0.10–$3.96</td>
+              <td>Agent planning &amp; structured Pydantic JSON output</td>
+              <td>Flash ($15) &amp; Max ($49)</td>
+            </tr>
+            <tr>
+              <th>Moonshot AI (1)</th>
+              <td>Kimi K3.1 Pro</td>
+              <td>$1.84 / $9.61</td>
+              <td>Deep system architecture &amp; long-context synthesis</td>
+              <td>All-Access Max ($49)</td>
+            </tr>
+            <tr>
+              <th>ByteDance (2)</th>
+              <td>Doubao Pro, Doubao Lite</td>
+              <td>$0.22–$1.67 / $0.75–$8.33</td>
+              <td>Heavy reasoning (Pro) &amp; ultra-fast classification (Lite)</td>
+              <td>Flash ($15) &amp; Max ($49)</td>
+            </tr>
+            <tr>
+              <th>MiniMax (1)</th>
+              <td>MiniMax M3</td>
+              <td>$0.30 / $1.20</td>
+              <td>Bilingual EN/AR synthesis &amp; agentic chat</td>
+              <td>All Tiers ($15+)</td>
+            </tr>
+            <tr>
+              <th>Xiaomi (1)</th>
+              <td>MiMo V2.5 Pro</td>
+              <td>$0.435 / $0.87</td>
+              <td>Fast code generation &amp; structured reasoning</td>
+              <td>Pro ($29) &amp; Max ($49)</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section aria-labelledby="plans-heading">
+      <h2 id="plans-heading">4. Simple 30-Day Unlimited Private API Key Plans (Zero Token Meter)</h2>
+      <div class="grid-3">
+        <div class="card">
+          <strong>Flash Unlimited</strong>
+          <div class="price-big" id="p1">$15 / mo <span style="font-size:0.95rem;color:var(--muted)">(599 EGP)</span></div>
+          <p style="color:var(--muted);font-size:0.92rem">12 high-speed LLMs: DeepSeek V4.1 Flash, V4.1 Flash-1017, Chat, Coder, Qwen Plus/Turbo, GLM-5.3 Flash, GLM-4, MiniMax M3, Doubao Lite.</p>
+          <a class="btn" href="https://t.me/mostafamahmoud_sh_bot?start=flash15" target="_blank" rel="noopener">Activate Flash Key</a>
+        </div>
+        <div class="card featured">
+          <span class="badge">Most Popular for Cursor / Cline / n8n</span>
+          <strong style="display:block;margin-top:0.4rem">Pro Builder Unlimited</strong>
+          <div class="price-big" id="p2">$29 / mo <span style="font-size:0.95rem;color:var(--muted)">(1,199 EGP)</span></div>
+          <p style="color:var(--muted);font-size:0.92rem">18 LLMs: Everything in Flash + DeepSeek V4 Pro, DeepSeek Reasoner, Qwen3 Coder Plus, Qwen4 35B A3B, Qwen3.5, Xiaomi MiMo V2.5 Pro.</p>
+          <a class="btn primary" href="https://t.me/mostafamahmoud_sh_bot?start=pro29" target="_blank" rel="noopener">Activate Pro Builder Key</a>
+        </div>
+        <div class="card">
+          <strong>All-Access Max (All 21 LLMs)</strong>
+          <div class="price-big" id="p3">$49 / mo <span style="font-size:0.95rem;color:var(--muted)">(1,999 EGP)</span></div>
+          <p style="color:var(--muted);font-size:0.92rem">All 21 frontier LLMs across all 7 labs unrestricted: adds Moonshot Kimi K3.1 Pro, ByteDance Doubao Pro, and Zhipu GLM-5.3.</p>
+          <a class="btn" href="https://t.me/mostafamahmoud_sh_bot?start=max49" target="_blank" rel="noopener">Activate All-21 Max Key</a>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    let isAr = false;
+    const SNIPPETS = {
+      ignore: `# Save as .clineignore & .cursorignore in repo root (cuts 100K+ wasted tokens)
+node_modules/
+.next/
+dist/
+build/
+coverage/
+.venv/
+__pycache__/
+*.lock
+package-lock.json
+pnpm-lock.yaml
+*.min.js
+*.map
+*.log`,
+      rules: `# Save as .cursorrules / .clinerules / AGENTS.md (<60 lines)
+1. Return minimal targeted diffs only; NEVER rewrite full files or reformat untouched code.
+2. Output a 4-line file-by-file plan before modifying >2 files.
+3. Prefer explicit @file paths over broad @codebase RAG when target modules are known.
+4. Keep system prompts & tool JSON arrays static at the top to preserve KV-Prefix Caching.
+5. Run targeted tests on modified modules before completing.`,
+      python: `import asyncio
+from openai import AsyncOpenAI, RateLimitError, APIConnectionError, InternalServerError
+from tenacity import retry, stop_after_attempt, wait_exponential, retry_if_exception_type
+
+client = AsyncOpenAI(base_url="https://your-private-21-llm-endpoint/v1", api_key="YOUR_KEY")
+sem = asyncio.Semaphore(10)
+
+@retry(reraise=True, stop=stop_after_attempt(4), wait=wait_exponential(min=2, max=30),
+       retry=retry_if_exception_type((RateLimitError, APIConnectionError, InternalServerError)))
+async def call_llm(prompt: str):
+    async with sem:
+        r = await client.chat.completions.create(
+            model="qwen3-coder-plus",
+            messages=[{"role": "system", "content": "Static system prompt preserves KV cache."},
+                      {"role": "user", "content": prompt}],
+        )
+        return r.choices[0].message.content`
+    };
+
+    function showSnippet(k) {
+      document.getElementById('code-box').textContent = SNIPPETS[k];
+    }
+    function copyCode() {
+      navigator.clipboard.writeText(document.getElementById('code-box').textContent);
+      const b = document.getElementById('copy-btn');
+      b.textContent = isAr ? 'تم النسخ!' : 'Copied!';
+      setTimeout(() => { b.textContent = isAr ? 'نسخ الإعدادات' : 'Copy Config'; }, 1500);
+    }
+    function recalc() {
+      const slider = document.getElementById('tok-range');
+      const m = Number(slider.value);
+      const pct = ((m - 10) / 240) * 100;
+      slider.style.setProperty('--progress', pct + '%');
+      const mix = document.getElementById('mix-sel').value;
+      const ratePerM = mix === 'max' ? 4.8 : (mix === 'pro' ? 2.3 : 0.75);
+      const flatUsd = mix === 'max' ? 49 : (mix === 'pro' ? 29 : 15);
+      const flatEgp = mix === 'max' ? '1,999 ج.م' : (mix === 'pro' ? '1,199 ج.م' : '599 ج.م');
+      const retailUsd = Math.round(m * ratePerM);
+      const retailEgp = Math.round(retailUsd * 50).toLocaleString();
+
+      document.getElementById('tok-val').textContent = isAr ? (m + ' مليون توكن / شهر') : (m + 'M tokens/mo');
+      document.getElementById('retail-out').textContent = isAr ? (retailEgp + ' ج.م / شهر (~$' + retailUsd + ')') : ('$' + retailUsd + ' / mo');
+      document.getElementById('flat-out').textContent = isAr ? (flatEgp + ' / شهر') : ('$' + flatUsd + ' / mo');
+      const diff = retailUsd - flatUsd;
+      const note = document.getElementById('save-note');
+      if (diff > 0) {
+        const savePct = Math.round((diff / retailUsd) * 100);
+        note.textContent = isAr
+          ? ('توفر حوالي $' + diff + ' شهرياً (' + savePct + '%) بدون عداد توكنز وبدون فيزا أجنبية.')
+          : ('You save ~$' + diff + '/mo (' + savePct + '%) with zero rate-limit or token-meter anxiety.');
+      } else {
+        note.textContent = isAr
+          ? 'سعر شهري ثابت ومفتوح بدون قلق من القفزات المفاجئة في التوكنز أو الدفع بالدولار.'
+          : 'Predictable flat monthly rate — scale multi-file sprints freely without surprise spikes.';
+      }
+    }
+    function toggleLang() {
+      isAr = !isAr;
+      document.documentElement.lang = isAr ? 'ar' : 'en';
+      document.documentElement.dir = isAr ? 'rtl' : 'ltr';
+      document.getElementById('lang-btn').textContent = isAr ? 'English / USD' : 'العربية / EGP';
+      document.getElementById('hero-title').textContent = isAr
+        ? 'وفر فواتير التوكنز وشغّل أقوى 21 موديل LLM بمفتاح API واحد مفتوح (Unlimited)'
+        : 'Stop Burning $150+/mo on Coding Agent & Python LLM Tokens';
+      document.getElementById('hero-sub').textContent = isAr
+        ? 'دليل هندسي عملي (Prompt Caching + تقسيم Plan/Act + إعدادات .clineignore + أنظمة Hybrid RAG) مع مفتاح API خاص باشتراك شهري ثابت يشتغل مباشرة جوه Cursor و Cline و Roo Code و n8n و Python بدون فيزا دولارية.'
+        : 'Practical architecture fixes (KV-Prefix Prompt Caching, Plan-vs-Act Routing, .clineignore, Two-Stage Hybrid RAG) + one OpenAI-compatible 30-Day Unlimited Private API Key for all 21 frontier LLMs across 7 labs.';
+      document.getElementById('calc-title').textContent = isAr ? '1. حاسبة استهلاك التوكنز والتوفير الشهري' : '1. Interactive Agent Token-Burn Calculator';
+      document.getElementById('gen-title').textContent = isAr ? '2. قوالب جاهزة توفر +100K توكن في كل جلسة' : '2. Free 1-Click Engineering Configs (Saves 100K+ Tokens)';
+      document.getElementById('tg-cta').textContent = isAr ? 'تفعيل فوري عبر تيليجرام (@mostafamahmoud_sh_bot)' : 'Instant Setup on Telegram (@mostafamahmoud_sh_bot)';
+      document.getElementById('copy-btn').textContent = isAr ? 'نسخ الإعدادات' : 'Copy Config';
+      recalc();
+    }
+    recalc();
+  </script>
+</body>
+</html>
