@@ -1,0 +1,92 @@
+{
+  "schema_version": "1.0",
+  "description": "Plan-vs-Act dual-model routing preset for Cline, Roo Code, and Cursor using a single OpenAI-compatible LLM endpoint (LLMs only — text, coding, reasoning, agents).",
+  "playbook_url": "https://mostafamh7136-cell.github.io/ai-coding-agent-21-llm-playbook/",
+  "endpoint": {
+    "provider": "OpenAI Compatible",
+    "base_url": "https://YOUR_OPENAI_COMPATIBLE_ENDPOINT/v1",
+    "api_key_env": "OPENAI_API_KEY",
+    "notes": "One flat-rate private key works across Plan, Act, Architect, Code, Debug, and n8n nodes."
+  },
+  "modes": {
+    "plan_architect": {
+      "goal": "High-level architecture, root-cause debugging, multi-file refactor plans, security review.",
+      "primary_model": "deepseek-v4-pro",
+      "fallbacks": [
+        "deepseek-reasoner",
+        "kimi-k3.1-pro",
+        "glm-5.3",
+        "qwen4-35b-a3b"
+      ],
+      "temperature": 0.1,
+      "rules": [
+        "Read only @file references needed for the task; avoid @codebase on large monorepos.",
+        "Output a numbered edit plan with exact file paths before writing any code.",
+        "Never re-paste unchanged files or logs into context."
+      ]
+    },
+    "act_code": {
+      "goal": "Fast, low-latency edits, unit tests, docstrings, boilerplate, terminal fixes.",
+      "primary_model": "deepseek-v4.1-flash",
+      "fallbacks": [
+        "qwen3-coder-plus",
+        "glm-5.3-flash",
+        "minimax-m3",
+        "deepseek-coder"
+      ],
+      "temperature": 0.0,
+      "rules": [
+        "Apply unified diffs strictly to the planned files.",
+        "Run targeted unit tests instead of full repo suites during inner loops.",
+        "Escalate back to plan_architect after two failed fix attempts."
+      ]
+    },
+    "long_context_rag_review": {
+      "goal": "Large spec synthesis, PR audits, multi-document Arabic/English RAG synthesis.",
+      "primary_model": "kimi-k3.1-pro",
+      "fallbacks": [
+        "doubao-pro",
+        "qwen3.5",
+        "mimo-v2.5-pro",
+        "qwen-plus"
+      ],
+      "temperature": 0.2
+    },
+    "high_volume_automation_n8n": {
+      "goal": "Classification, routing, JSON extraction, summarization, and batch enrichment.",
+      "primary_model": "deepseek-v4.1-flash-1017",
+      "fallbacks": [
+        "glm-4-flash",
+        "glm-3.5-flash",
+        "doubao-lite",
+        "qwen-turbo",
+        "deepseek-chat",
+        "glm-4"
+      ],
+      "temperature": 0.0
+    }
+  },
+  "clineignore_recommended": [
+    "node_modules/",
+    "dist/",
+    "build/",
+    ".next/",
+    "coverage/",
+    "*.lock",
+    "package-lock.json",
+    "yarn.lock",
+    "pnpm-lock.yaml",
+    "*.min.js",
+    "*.min.css",
+    "*.map",
+    "*.log",
+    "__pycache__/",
+    ".venv/",
+    "venv/"
+  ],
+  "mcp_pruning_notes": [
+    "Disable idle MCP servers per workspace — every enabled tool schema is injected into the system prompt on EVERY turn.",
+    "Keep dynamic timestamps and random IDs out of the system prompt prefix to preserve KV-Prefix prompt cache hits.",
+    "Use concise .cursorrules / AGENTS.md (<60 lines) with hard constraints only."
+  ]
+}
